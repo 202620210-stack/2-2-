@@ -1,0 +1,8 @@
+{
+  "name": "2학년 2반 학급 대시보드",
+  "description": "고등학교 2학년 2반 학생들을 위한 시간표, 학급 일정, 오늘의 급식 및 실시간 소통 메시지 보드를 제공하는 활기차고 감각적인 대시보드입니다.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}

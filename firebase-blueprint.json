@@ -1,0 +1,75 @@
+{
+  "entities": {
+    "message": {
+      "title": "Message",
+      "description": "A message posted to the class message wall",
+      "type": "object",
+      "properties": {
+        "text": { "type": "string", "description": "The message text" },
+        "author": { "type": "string", "description": "The display name of the poster" },
+        "timestamp": { "type": "number", "description": "Epoch timestamp of when the message was posted" },
+        "likes": { "type": "number", "description": "The number of hearts/likes this message has received" },
+        "likedBy": { "type": "array", "description": "Array of user IDs who liked this message" },
+        "userId": { "type": "string", "description": "The UID of the user who posted" },
+        "photoURL": { "type": "string", "description": "The avatar URL of the user" }
+      },
+      "required": ["text", "author", "timestamp", "likes", "userId"]
+    },
+    "timetableConfig": {
+      "title": "TimetableConfig",
+      "description": "The weekly class timetable",
+      "type": "object",
+      "properties": {
+        "data": { "type": "object", "description": "The timetable object with day keys and array values" }
+      },
+      "required": ["data"]
+    },
+    "schedulesConfig": {
+      "title": "SchedulesConfig",
+      "description": "The list of class schedules and events",
+      "type": "object",
+      "properties": {
+        "data": { "type": "array", "description": "The array of schedule items" }
+      },
+      "required": ["data"]
+    },
+    "mealConfig": {
+      "title": "MealConfig",
+      "description": "The school lunch meal menu",
+      "type": "object",
+      "properties": {
+        "data": { "type": "object", "description": "The meal object containing menu list and calories" }
+      },
+      "required": ["data"]
+    },
+    "notice": {
+      "title": "Notice",
+      "description": "An official announcement posted by a class officer/leader",
+      "type": "object",
+      "properties": {
+        "title": { "type": "string", "description": "The title or subject of the announcement" },
+        "content": { "type": "string", "description": "The description or body text of the announcement" },
+        "role": { "type": "string", "description": "The officer role (e.g. 회장, 영어부장)" },
+        "author": { "type": "string", "description": "The display name of the poster" },
+        "timestamp": { "type": "number", "description": "Epoch timestamp of when the notice was posted" },
+        "userId": { "type": "string", "description": "The UID of the user who posted" },
+        "important": { "type": "boolean", "description": "Whether this is pinned/important" }
+      },
+      "required": ["title", "content", "role", "author", "timestamp", "userId"]
+    }
+  },
+  "firestore": {
+    "messages/{messageId}": {
+      "schema": "message",
+      "description": "Collection of messages posted on the classroom wall"
+    },
+    "notices/{noticeId}": {
+      "schema": "notice",
+      "description": "Collection of official notices from class leaders and officers"
+    },
+    "config/{configId}": {
+      "schema": "any",
+      "description": "Collection of editable configurations like timetable, schedules, and meal"
+    }
+  }
+}

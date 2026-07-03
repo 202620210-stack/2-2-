@@ -1,0 +1,53 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    
+    // Helper to check if user is logged in
+    function isSignedIn() {
+      return request.auth != null;
+    }
+    
+    // Helper to validate document ID
+    function isValidId(id) {
+      return id.size() > 0 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+    
+    // Helper to validate message schema
+    function isValidMessage(data) {
+      return data.keys().hasAll(['text', 'author', 'timestamp', 'likes', 'userId'])
+        && data.text is string && data.text.size() <= 500
+        && data.author is string && data.author.size() <= 50
+        && data.timestamp is number
+        && data.likes is number
+        && data.userId is string
+        && data.userId == request.auth.uid;
+    }
+
+    match /messages/{messageId} {
+      allow read: if true;
+      allow create: if isSignedIn() && isValidId(messageId) && isValidMessage(request.resource.data);
+      allow update: if isSignedIn() && (
+        // Allow liking: only likes and likedBy can change
+        (request.resource.data.diff(resource.data).affectedKeys().hasOnly(['likes', 'likedBy'])
+         && request.resource.data.likes is number
+         && request.resource.data.likedBy is list)
+        ||
+        // Or author updating text
+        (resource.data.userId == request.auth.uid && isValidMessage(request.resource.data))
+      );
+      allow delete: if isSignedIn() && resource.data.userId == request.auth.uid;
+    }
+
+    match /notices/{noticeId} {
+      allow read: if true;
+      allow create: if isSignedIn() && isValidId(noticeId);
+      allow update: if isSignedIn() && (resource.data.userId == request.auth.uid || request.auth.uid == "admin-22" || request.auth.uid == "admin");
+      allow delete: if isSignedIn();
+    }
+
+    match /config/{configId} {
+      allow read: if true;
+      allow write: if isSignedIn();
+    }
+  }
+}
